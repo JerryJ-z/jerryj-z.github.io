@@ -17,26 +17,13 @@ jobs:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
     steps:
-      - name: Copy public homepage
-        env:
-          SITE: https://jixiangzhang.victoriouschip256.chatgpt.site
+      - uses: actions/checkout@v4
+      - name: Prepare static website
         run: |
           set -eu
           mkdir -p site/assets
-          curl --fail --location --retry 3 "$SITE/" -o site/index.html
-          curl --fail --location --retry 3 "$SITE/style.css" -o site/style.css
-          curl --fail --location --retry 3 "$SITE/assets/portrait.webp" -o site/assets/portrait.webp
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          page = Path('site/index.html')
-          html = page.read_text()
-          if 'id="working-papers"' not in html or 'id="books"' not in html:
-              raise SystemExit('Public homepage could not be verified')
-          page.write_text(re.sub(r'<script\b[^>]*>.*?</script>', '', html, flags=re.I | re.S))
-          if Path('site/assets/portrait.webp').read_bytes()[8:12] != b'WEBP':
-              raise SystemExit('Invalid portrait image')
-          PY
+          cp index.html style.css site/
+          cp portrait.webp site/assets/portrait.webp
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
